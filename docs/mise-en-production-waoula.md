@@ -74,6 +74,8 @@ Attendus avant migration :
 
 La [procédure de sécurité Supabase](securite-supabase-waoula.md) couvre une migration séparée. Valider ses prérequis, les RPC et les Edge Functions avant la fusion de la PR.
 
+La [procédure Edge d’expédition](waoula-expedition-edge.md) couvre le remplacement sécurisé de la fonction et son registre séparé. Le [protocole Stripe et PayPal](waoula-paiements-sandbox.md) décrit les tests à exécuter sur une copie de Supabase.
+
 ## 2. Déploiement après autorisation
 
 1. Relever le SHA de `main` avant mise en production avec `git ls-remote origin refs/heads/main`. Relever aussi le SHA de la tête de la PR avec `gh pr view 1 --json headRefOid --jq .headRefOid`. Conserver ces deux SHA avec la référence de sauvegarde.
