@@ -1,0 +1,186 @@
+.variant-editor {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.variant-editor h4,
+.variant-editor h5,
+.variant-editor p,
+.variant-editor fieldset {
+  margin: 0;
+}
+
+.variant-editor h4 { font-size: 1.15rem; }
+.variant-editor h5 { font-size: 1rem; }
+
+.variant-builder,
+.variant-bulk,
+.variant-gallery {
+  min-width: 0;
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--soft);
+}
+
+.variant-builder legend,
+.variant-bulk summary,
+.variant-control-label {
+  font-weight: 700;
+}
+
+.variant-size-toolbar,
+.variant-size-options,
+.variant-inline-controls,
+.variant-editor-actions,
+.variant-gallery-heading,
+.variant-gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: center;
+}
+
+.variant-size-toolbar { margin-bottom: .5rem; }
+
+.variant-editor .size-choice {
+  display: inline-flex;
+  position: relative;
+  min-width: 2.75rem;
+}
+
+.size-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.size-choice span {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  color: var(--ink);
+  background: var(--card);
+  text-align: center;
+  cursor: pointer;
+}
+
+.size-choice input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.size-choice input:focus-visible + span {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.variant-builder-fields {
+  display: grid;
+  gap: .65rem;
+  margin-top: .75rem;
+}
+
+.variant-inline-controls { align-items: flex-end; }
+
+.variant-inline-controls label,
+.variant-editor-row > label {
+  display: grid;
+  flex: 1 1 8rem;
+  align-content: end;
+  gap: .25rem;
+  min-width: 0;
+}
+
+.variant-inline-controls input,
+.variant-inline-controls select,
+.variant-editor-row > label > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.variant-shoe-controls label { flex: 0 1 5.5rem; }
+.variant-bulk summary { cursor: pointer; }
+.variant-bulk .variant-inline-controls { margin-top: .65rem; }
+.variant-feedback:empty { display: none; }
+.variant-feedback { color: var(--ok); font-size: .9rem; }
+.variant-feedback.variant-error { color: var(--danger); }
+
+#variantRows { display: grid; gap: .5rem; }
+
+.variant-editor-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.75rem, 100%), 1fr));
+  align-items: end;
+  gap: .55rem;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+
+.variant-editor-actions { grid-column: 1 / -1; }
+.variant-editor-actions label.variant-visible { display: inline-flex; gap: .35rem; align-items: center; }
+.variant-visible input { margin: 0; }
+
+.variant-stock {
+  padding: .24rem .55rem;
+  border-radius: 2rem;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.variant-stock[data-status="available"] { background: #e8f4ec; color: var(--ok); }
+.variant-stock[data-status="empty"] { background: #f9eae8; color: var(--danger); }
+.variant-gallery { display: grid; gap: .7rem; }
+.variant-gallery-heading { justify-content: space-between; }
+
+.variant-editor .variant-drop-zone {
+  display: grid;
+  gap: .55rem;
+  justify-items: start;
+  padding: .85rem;
+  border: 1px dashed var(--gold);
+  border-radius: .6rem;
+  background: var(--card);
+}
+
+.variant-drop-zone.drag { outline: 2px solid var(--gold); }
+.variant-drop-zone input[type="file"] { max-width: 100%; }
+
+.variant-gallery-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+  gap: .6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant-gallery-item {
+  display: grid;
+  gap: .45rem;
+  padding: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--card);
+}
+
+.variant-gallery-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: .4rem;
+  background: var(--soft);
+}
+
+.variant-gallery-controls .btn { flex: 1 1 auto; }
+.variant-editor .btn:disabled { opacity: .48; cursor: default; }
