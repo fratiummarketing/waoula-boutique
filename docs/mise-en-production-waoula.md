@@ -72,6 +72,8 @@ Attendus avant migration :
 - Vérifier que le bucket accepte JPEG, PNG, GIF et WebP ainsi que les écritures de l’administrateur. Une lecture publique d’un objet confirme seulement sa disponibilité.
 - Créer une sauvegarde Supabase récupérable et confirmer le point de restauration. Sur une copie isolée sans données clients ou destinations d’expédition réelles, appliquer le SQL et valider les parcours catalogue, Storage et commandes avec un compte administrateur de test. Utiliser uniquement Stripe et PayPal en sandbox, des destinataires Brevo de test et un numéro Colissimo fictif. Vérifier création et confirmation de commande, montants, décrément du stock, affichage du numéro et envoi unique de la notification. Les blocs concernés n’ont pas changé dans la PR, mais les fonctions hébergées doivent être vérifiées sur cette copie pour autoriser le déploiement.
 
+La [procédure de sécurité Supabase](securite-supabase-waoula.md) couvre une migration séparée. Valider ses prérequis, les RPC et les Edge Functions avant la fusion de la PR.
+
 ## 2. Déploiement après autorisation
 
 1. Relever le SHA de `main` avant mise en production avec `git ls-remote origin refs/heads/main`. Relever aussi le SHA de la tête de la PR avec `gh pr view 1 --json headRefOid --jq .headRefOid`. Conserver ces deux SHA avec la référence de sauvegarde.
