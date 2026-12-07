@@ -2,6 +2,9 @@
 -- ou des tarifs saisis, laisser les colonnes en place pour conserver les données.
 begin;
 
+set local lock_timeout = '2s';
+set local statement_timeout = '20s';
+
 -- Empêche une écriture entre le contrôle et le retrait des colonnes.
 lock table public.products, public.product_variants in access exclusive mode;
 

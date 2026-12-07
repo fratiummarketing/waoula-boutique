@@ -194,6 +194,7 @@ let productLoadRequest = 0;
 let productLoading = false;
 let productSaving = false;
 let editedProduct = null;
+let draftProductId = null;
 let needsVariantMirror = false;
 initVariantEditor();
 
@@ -223,6 +224,7 @@ function resetProduct(){
   productLoadRequest += 1;
   productLoading = false;
   editedProduct = null;
+  draftProductId = null;
   needsVariantMirror = false;
   gallery = [];
   pendingGallery = [];
@@ -377,6 +379,19 @@ async function prepareProductRow() {
   return row;
 }
 
+async function saveProductDraft(row) {
+  if (draftProductId) {
+    const recovered = await sb.from('products').select('*').eq('id', draftProductId).maybeSingle();
+    if (recovered.error) throw recovered.error;
+    if (recovered.data) return recovered.data;
+  } else {
+    draftProductId = crypto.randomUUID();
+  }
+  const insert = await sb.from('products').insert({...row, id: draftProductId, active: false}).select('*').single();
+  if (insert.error) throw insert.error;
+  return insert.data;
+}
+
 $('productForm').onsubmit = async event => {
   event.preventDefault();
   if (productLoading || productSaving) return;
@@ -389,10 +404,8 @@ $('productForm').onsubmit = async event => {
     const row = await prepareProductRow();
     let id = $('productId').value;
     if (!id) {
-      const result = await sb.from('products').insert({...row, active: false}).select('*').single();
-      if (result.error) throw result.error;
-      editedProduct = result.data;
-      id = result.data.id;
+      editedProduct = await saveProductDraft(row);
+      id = editedProduct.id;
       $('productId').value = id;
     }
 
@@ -423,6 +436,7 @@ $('productForm').onsubmit = async event => {
     msg('formMsg', 'Produit, variantes et photos enregistrés.', 'ok');
     await loadProducts();
   } catch (error) {
+    renderVariantRows();
     msg('formMsg', escAttr(error.message), 'error');
   } finally {
     productSaving = false;

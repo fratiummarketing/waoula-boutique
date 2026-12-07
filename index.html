@@ -468,7 +468,11 @@ function activeVariants(p){return (p?.variants||[]).filter(v=>v.active!==false)}
 function exactVariant(p,s,c){return activeVariants(p).find(v=>String(v.size||"")===String(s||"")&&String(v.color||"")===String(c||""))||null}
 function productAvailableStock(p){const av=activeVariants(p);return av.length?av.reduce((sum,v)=>sum+Math.max(0,Number(v.stock)||0),0):Number(p?.stock||0)}
 function stockHtml(p){if(!SHOW_STOCK)return "";const s=productAvailableStock(p);if(s<=0)return `<p class="stock-label stock-out">Rupture de stock</p>`;if(s<=5)return `<p class="stock-label stock-low">Plus que ${s} en stock</p>`;return `<p class="stock-label stock-ok">En stock : ${s}</p>`}
-function renderProducts(){el("products").innerHTML=products.length?products.map(p=>`<article class="product-card ${productAvailableStock(p)<=0?"out-of-stock":""}" data-id="${p.id}">${p.img?`${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" decoding="async" onerror="waoulaMediaFallback(this)">`:``}`:``}<div class="product-info"><h3>${p.name}</h3><p>${euro(p.price)}</p>${stockHtml(p)}</div></article>`).join(""):`<p style="grid-column:1/-1;text-align:center;padding:30px;color:#666">Aucun produit disponible pour le moment.</p>`;document.querySelectorAll(".product-card").forEach(card=>{card.addEventListener("click",()=>openProduct(card.dataset.id));});}
+const htmlEntities={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+function escapeHtml(value){
+ return String(value??"").replace(/[&<>"']/g,char=>htmlEntities[char]);
+}
+function renderProducts(){el("products").innerHTML=products.length?products.map(p=>`<article class="product-card ${productAvailableStock(p)<=0?"out-of-stock":""}" data-id="${escapeHtml(p.id)}">${p.img?`<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" onerror="waoulaMediaFallback(this)">`:""}<div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${euro(p.price)}</p>${stockHtml(p)}</div></article>`).join(""):`<p style="grid-column:1/-1;text-align:center;padding:30px;color:#666">Aucun produit disponible pour le moment.</p>`;document.querySelectorAll(".product-card").forEach(card=>{card.addEventListener("click",()=>openProduct(card.dataset.id));});}
 function chooseInitialVariant(){
  const av=activeVariants(current);
  if(av.length){
@@ -575,37 +579,60 @@ function renderGallery(){
  }
  renderGroup(0);
 }
+function optionButton(name,value,selected,hasStock,available){
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="option";
+ button.classList.toggle("active",selected);
+ button.classList.toggle("out",!hasStock);
+ button.dataset[name]=value;
+ button.disabled=!available;
+ button.textContent=value;
+ return button;
+}
 function renderOptions(){
  const av=activeVariants(current);
  const sizes=[...new Set(av.map(v=>String(v.size||"")).filter(Boolean))];
  const colors=[...new Set(av.map(v=>String(v.color||"")).filter(Boolean))];
- el("sizes").innerHTML=sizes.map(s=>{
+ el("sizes").replaceChildren(...sizes.map(s=>{
    const candidates=av.filter(v=>String(v.size||"")===s);
    const canPair=candidates.some(v=>String(v.color||"")===color);
    const hasStock=candidates.some(v=>Number(v.stock||0)>0);
-   return `<button type="button" class="option ${s===size?"active":""} ${!hasStock?"out":""}" data-size="${s}" ${!canPair?"disabled":""}>${s}</button>`
- }).join("");
- el("colors").innerHTML=colors.map(c=>{
+   const button=optionButton("size",s,s===size,hasStock,canPair);
+   button.addEventListener("click",()=>{
+     if(button.disabled)return;
+     size=s;
+     if(!exactVariant(current,size,color)){
+       const v=av.find(v=>String(v.size||"")===size);
+       if(v)color=String(v.color||"");
+     }
+     qty=1;
+     renderOptions();
+     updateVariantState();
+   });
+   return button;
+ }));
+ el("colors").replaceChildren(...colors.map(c=>{
    const candidates=av.filter(v=>String(v.color||"")===c);
    const canPair=candidates.some(v=>String(v.size||"")===size);
    const hasStock=candidates.some(v=>Number(v.stock||0)>0);
-   return `<button type="button" class="option ${c===color?"active":""} ${!hasStock?"out":""}" data-color="${c}" ${!canPair?"disabled":""}>${c}</button>`
- }).join("");
- document.querySelectorAll("[data-size]").forEach(btn=>btn.addEventListener("click",()=>{
-   if(btn.disabled)return;
-   size=btn.dataset.size;
-   if(!exactVariant(current,size,color)){const v=av.find(v=>String(v.size||"")===size);if(v)color=String(v.color||"")}
-   qty=1;renderOptions();updateVariantState()
- }));
- document.querySelectorAll("[data-color]").forEach(btn=>btn.addEventListener("click",()=>{
-   if(btn.disabled)return;
-   color=btn.dataset.color;
-   if(!exactVariant(current,size,color)){const v=av.find(v=>String(v.color||"")===color);if(v)size=String(v.size||"")}
-   qty=1;renderOptions();updateVariantState()
+   const button=optionButton("color",c,c===color,hasStock,canPair);
+   button.addEventListener("click",()=>{
+     if(button.disabled)return;
+     color=c;
+     if(!exactVariant(current,size,color)){
+       const v=av.find(v=>String(v.color||"")===color);
+       if(v)size=String(v.size||"");
+     }
+     qty=1;
+     renderOptions();
+     updateVariantState();
+   });
+   return button;
  }));
 }
 function cartVariant(item,p){return (p?.variants||[]).find(v=>String(v.id)===String(item.variant_id))||exactVariant(p,item.size,item.color)}
-function renderCart(){el("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);let total=0;if(cart.length===0){el("cartItems").innerHTML="<p>Votre panier est vide.</p>";el("cartTotal").textContent="0,00 €";return}el("cartItems").innerHTML=cart.map((item,index)=>{const p=products.find(x=>x.id===item.id);if(!p)return "";const v=cartVariant(item,p);const max=v?Math.max(0,Number(v.stock)||0):0;if(item.qty>max&&max>=0)item.qty=max;total+=p.price*item.qty;return `<div class="cart-row">${p.img?`${p.img?`<img src="${p.img}" alt="${p.name}" onerror="waoulaMediaFallback(this)">`:``}`:``}<div><h4>${p.name}</h4><p>${item.size} · ${item.color}</p><p>${euro(p.price)} x ${item.qty}</p>${max<=0?`<p class="stock-out">Rupture de stock</p>`:`<small>Stock variante : ${max}</small>`}<div class="cart-actions"><button type="button" data-dec="${index}">−</button><span>${item.qty}</span><button type="button" data-inc="${index}" ${item.qty>=max?"disabled":""}>+</button></div></div><button class="remove" type="button" data-remove="${index}">×</button></div>`}).join("");cart=cart.filter(i=>i.qty>0);save();el("cartTotal").textContent=euro(total);document.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.dec,-1)));document.querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.inc,1)));document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeCartItem(+b.dataset.remove)));}
+function renderCart(){el("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);let total=0;if(cart.length===0){el("cartItems").innerHTML="<p>Votre panier est vide.</p>";el("cartTotal").textContent="0,00 €";return}el("cartItems").innerHTML=cart.map((item,index)=>{const p=products.find(x=>x.id===item.id);if(!p)return "";const v=cartVariant(item,p);const max=v?Math.max(0,Number(v.stock)||0):0;if(item.qty>max&&max>=0)item.qty=max;total+=p.price*item.qty;return `<div class="cart-row">${p.img?`${p.img?`<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" onerror="waoulaMediaFallback(this)">`:``}`:``}<div><h4>${escapeHtml(p.name)}</h4><p>${escapeHtml(item.size)} · ${escapeHtml(item.color)}</p><p>${euro(p.price)} x ${escapeHtml(item.qty)}</p>${max<=0?`<p class="stock-out">Rupture de stock</p>`:`<small>Stock variante : ${max}</small>`}<div class="cart-actions"><button type="button" data-dec="${index}">−</button><span>${escapeHtml(item.qty)}</span><button type="button" data-inc="${index}" ${item.qty>=max?"disabled":""}>+</button></div></div><button class="remove" type="button" data-remove="${index}">×</button></div>`}).join("");cart=cart.filter(i=>i.qty>0);save();el("cartTotal").textContent=euro(total);document.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.dec,-1)));document.querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.inc,1)));document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeCartItem(+b.dataset.remove)));}
 function changeCartQty(index,delta){if(!cart[index])return;const item=cart[index],p=products.find(x=>x.id===item.id),v=cartVariant(item,p),max=v?Math.max(0,Number(v.stock)||0):0;const next=item.qty+delta;if(next<=0)cart.splice(index,1);else if(next<=max)item.qty=next;else toast(`Stock maximum : ${max}`);save();renderCart();}
 function removeCartItem(index){cart.splice(index,1);save();renderCart();}
 function addCurrentToCart(){if(!current)return;currentVariant=exactVariant(current,size,color);const stock=currentVariant?Math.max(0,Number(currentVariant.stock)||0):0;if(!currentVariant||stock<=0){toast("Cette variante est en rupture de stock");return}const key=current.id+"-"+currentVariant.id;const existing=cart.find(i=>i.key===key);const already=existing?existing.qty:0;if(already+qty>stock){toast(`Stock maximum pour ${size} / ${color} : ${stock}`);return}if(existing)existing.qty+=qty;else cart.push({key,id:current.id,variant_id:currentVariant.id,size,color,qty});save();renderCart();closeModal();openCart();toast("Produit ajouté au panier");}

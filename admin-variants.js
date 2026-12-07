@@ -83,7 +83,7 @@ function renderVariantRows() {
         <label class="variant-visible"><input type="checkbox" data-variant-field="active" ${variant.active ? 'checked' : ''}> Active</label>
         <span class="variant-stock" data-stock-badge="${index}"></span>
         <button class="btn secondary" type="button" data-variant-action="photos" aria-label="Photos de la variante ${index + 1}">Photos (${variant.images.length})</button>
-        ${variant.id ? '' : '<button class="btn secondary" type="button" data-variant-action="remove">Retirer</button>'}
+        ${variant.id || variant.insertAttempt ? '' : '<button class="btn secondary" type="button" data-variant-action="remove">Retirer</button>'}
       </div>
     </div>`).join('') : '<p class="note">Sélectionnez des tailles et générez les combinaisons pour commencer.</p>';
   currentVariants.forEach((variant, index) => renderVariantStock(index));
@@ -220,8 +220,36 @@ async function ensureVariantSchema() {
   }
 }
 
+async function recoverVariantInsert(variant, productId) {
+  if (!variant.insertAttempt || variant.id) return;
+  const result = await sb.from('product_variants').select('*')
+    .eq('id', variant.insertAttempt.id).eq('product_id', productId).maybeSingle();
+  if (result.error) throw result.error;
+  if (!result.data) return;
+
+  const attempted = newVariant(variant.insertAttempt);
+  const saved = newVariant(result.data);
+  const changes = {};
+  const value = (row, key) => JSON.stringify(key === 'images' ? row.images.map(image => image.url) : row[key]);
+  for (const key of ['size', 'color', 'stock', 'sku', 'active', 'price_override', 'images']) {
+    const initial = value(attempted, key);
+    const actual = value(saved, key);
+    if (actual === initial) continue;
+    const draft = value(variant, key);
+    if (draft !== initial && draft !== actual) {
+      throw Error(`La variante ${variant.size} / ${variant.color} a changé. Rechargez le produit avant de réessayer.`);
+    }
+    changes[key] = saved[key];
+  }
+  Object.assign(variant, changes, {id: saved.id});
+  delete variant.insertAttempt;
+  previousVariants.set(saved.id, result.data);
+  needsVariantMirror = true;
+}
+
 async function saveProductVariants(productId) {
   for (const variant of currentVariants) {
+    await recoverVariantInsert(variant, productId);
     const original = previousVariants.get(variant.id);
     const images = variant.images.map(image => image.url);
     const row = {
@@ -252,12 +280,20 @@ async function saveProductVariants(productId) {
       if (original.updated_at != null) query = query.eq('updated_at', original.updated_at);
       if ('stock' in row) query = query.eq('stock', original.stock);
     } else {
-      query = table.insert({...row, product_id: productId});
+      variant.insertAttempt = {...row, id: variant.insertAttempt?.id || crypto.randomUUID(), product_id: productId};
+      query = table.insert(variant.insertAttempt);
     }
     const result = await query.select('*').maybeSingle();
-    if (result.error) throw result.error;
+    if (result.error) {
+      if (!original && result.status >= 400 && result.status < 500) delete variant.insertAttempt;
+      if (result.error.code === '23505') {
+        throw Error(`La variante ${variant.size} / ${variant.color} existe déjà. Rechargez le produit avant de réessayer.`);
+      }
+      throw result.error;
+    }
     if (!result.data) throw Error(`La variante ${variant.size} / ${variant.color} a changé. Rechargez le produit avant de réessayer.`);
     variant.id = result.data.id;
+    delete variant.insertAttempt;
     previousVariants.set(variant.id, result.data);
     if (!original || ['size', 'color', 'sku', 'stock'].some(key => key in row)) needsVariantMirror = true;
   }
@@ -342,7 +378,7 @@ function initVariantEditor() {
     const variant = currentVariants[index];
     if (button.dataset.variantAction === 'photos') {
       openVariantGallery(variant.images, `${variant.size || 'Sans taille'} / ${variant.color || 'Sans couleur'}`, button);
-    } else if (!variant.id) {
+    } else if (!variant.id && !variant.insertAttempt) {
       releaseGallery(variant.images);
       currentVariants.splice(index, 1);
       renderVariantRows();

@@ -1,6 +1,10 @@
 -- À tester sur une copie de la base avant toute application en production.
 begin;
 
+-- Abandonner si une transaction en cours empêche de prendre les verrous.
+set local lock_timeout = '2s';
+set local statement_timeout = '20s';
+
 alter table public.products
   add column if not exists size_image_galleries jsonb not null default '{}'::jsonb
     constraint waoula_size_image_galleries_object
