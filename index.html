@@ -320,7 +320,8 @@ async function loadProducts(){
  const rows=data||[];
  let variants=[];
  if(rows.length){
-   const vr=await db.from("product_variants").select("id,product_id,size,color,sku,stock,active").in("product_id",rows.map(p=>p.id));
+   let vr=await db.from("product_variants").select("id,product_id,size,color,sku,stock,active,image_gallery").in("product_id",rows.map(p=>p.id));
+   if(vr.error&&/image_gallery/.test(vr.error.message||""))vr=await db.from("product_variants").select("id,product_id,size,color,sku,stock,active").in("product_id",rows.map(p=>p.id));
    if(vr.error)console.error("WAOULA : impossible de lire product_variants",vr.error);
    else variants=vr.data||[];
  }
@@ -341,6 +342,7 @@ async function loadProducts(){
      sizes:sizes.length?sizes:(Array.isArray(p.sizes)&&p.sizes.length?p.sizes:["Unique"]),
      colors:colors.length?colors:(Array.isArray(p.colors)&&p.colors.length?p.colors:["Standard"]),
      stock:pv.length?variantStock:Number(p.stock??0),
+     sizeGalleries:p.size_image_galleries||{},
      variants:pv
    }
  });
@@ -415,9 +417,17 @@ function updateVariantState(){
  el("add").disabled=!currentVariant||stock<=0;
  el("add").textContent=!currentVariant||stock<=0?"Rupture de stock":"Ajouter au panier";
  el("qty").textContent=qty;
+ renderThumbs();
 }
-function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;chooseInitialVariant();if(current.img){el("modalImg").src=current.img;el("modalImg").alt=current.name;el("modalImg").style.display="block"}else{el("modalImg").removeAttribute("src");el("modalImg").style.display="none"}el("modalName").textContent=current.name;el("modalPrice").textContent=euro(current.price);renderOptions();updateVariantState();renderThumbs();el("modal").classList.add("active");}
-function renderThumbs(){el("thumbs").innerHTML=(current.gallery||[]).filter(Boolean).map((g,i)=>`<img src="${g}" onerror="waoulaMediaFallback(this)" class="${i===0?"active":""}" data-src="${g}" alt="">`).join("");document.querySelectorAll(".thumbs img").forEach(img=>{img.addEventListener("click",()=>{el("modalImg").src=img.dataset.src;document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('active'));img.classList.add('active');});});}
+function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;chooseInitialVariant();if(current.img){el("modalImg").src=current.img;el("modalImg").alt=current.name;el("modalImg").style.display="block"}else{el("modalImg").removeAttribute("src");el("modalImg").style.display="none"}el("modalName").textContent=current.name;el("modalPrice").textContent=euro(current.price);renderOptions();updateVariantState();el("modal").classList.add("active");}
+function renderThumbs(){
+ const valid=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.trim()):[];
+ const variant=valid(currentVariant?.image_gallery),bySize=valid(current.sizeGalleries?.[size]),general=valid(current.gallery);
+ const photos=variant.length?variant:bySize.length?bySize:general.length?general:valid([current.img]);
+ const thumbs=el("thumbs"),main=el("modalImg");thumbs.replaceChildren();
+ if(photos.length){main.src=photos[0];main.style.display="block"}else{main.removeAttribute("src");main.style.display="none"}
+ photos.forEach((g,i)=>{const img=document.createElement("img");img.src=g;img.alt=current.name+" — photo "+(i+1);img.loading="lazy";img.classList.toggle("active",i===0);img.onerror=()=>waoulaMediaFallback(img);img.onclick=()=>{main.src=g;thumbs.querySelectorAll("img").forEach(x=>x.classList.remove("active"));img.classList.add("active")};thumbs.append(img)});
+}
 function renderOptions(){
  const av=activeVariants(current);
  const sizes=[...new Set(av.map(v=>String(v.size||"")).filter(Boolean))];
