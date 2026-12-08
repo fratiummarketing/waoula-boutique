@@ -41,6 +41,7 @@ function renderVariantRows(){
     <input type="text" data-v-color="${i}" value="${escAttr(v.color||'')}" placeholder="Noir, Blanc, Standard">
     <input type="number" min="0" step="1" data-v-stock="${i}" value="${Math.max(0,Number(v.stock)||0)}">
     <input type="text" data-v-sku="${i}" value="${escAttr(v.sku||'')}" placeholder="SKU">
+    <div style="grid-column:1/-1"><label>Photos de cette taille / couleur</label><input type="file" accept="image/*" multiple data-v-photos="${i}"><div data-v-preview="${i}"></div></div>
     <label class="variant-active"><input type="checkbox" data-v-active="${i}" ${v.active!==false?'checked':''}> Oui</label>
     <button class="btn ${v.id?'secondary':'danger'}" type="button" data-v-remove="${i}">${v.id?'Retirer vente':'Supprimer'}</button>
   </div>`).join('');
@@ -54,6 +55,9 @@ function renderVariantRows(){
     bind('data-v-color','color',x=>x.trim());
     bind('data-v-stock','stock',x=>Math.max(0,Math.trunc(Number(x)||0)));
     bind('data-v-sku','sku',x=>x.trim());
+    const photoInput=box.querySelector('[data-v-photos="'+i+'"]'),photoPreview=box.querySelector('[data-v-preview="'+i+'"]');
+    const showPhotos=()=>{photoPreview.replaceChildren();(v.image_gallery||[]).forEach((url,j)=>{const img=document.createElement('img');img.src=url;img.alt='Photo variante';img.style.width='64px';img.loading='lazy';const b=document.createElement('button');b.type='button';b.textContent='Retirer';b.onclick=()=>{v.image_gallery.splice(j,1);v.photosDirty=true;showPhotos()};photoPreview.append(img,b)});(v.pendingPhotos||[]).forEach((f,j)=>{const b=document.createElement('button');b.type='button';b.textContent=f.name+' ×';b.onclick=()=>{v.pendingPhotos.splice(j,1);showPhotos()};photoPreview.append(b)})};
+    photoInput.onchange=()=>{v.pendingPhotos=[...(v.pendingPhotos||[]),...photoInput.files];photoInput.value='';showPhotos()};showPhotos();
     const active=document.querySelector(`[data-v-active="${i}"]`);
     if(active)active.onchange=()=>{currentVariants[i].active=active.checked;syncVariantDerivedFields()};
     const remove=document.querySelector(`[data-v-remove="${i}"]`);
@@ -82,7 +86,8 @@ function addVariant(defaults={}){
   renderVariantRows();
 }
 async function loadProductVariants(product){
-  const r=await sb.from('product_variants').select('id,product_id,size,color,sku,stock,active').eq('product_id',product.id).order('created_at',{ascending:true});
+  let r=await sb.from('product_variants').select('id,product_id,size,color,sku,stock,active,image_gallery').eq('product_id',product.id).order('created_at',{ascending:true});
+  if(r.error&&/image_gallery/.test(r.error.message||''))r=await sb.from('product_variants').select('id,product_id,size,color,sku,stock,active').eq('product_id',product.id).order('created_at',{ascending:true});
   if(r.error)throw r.error;
   currentVariants=(r.data||[]).map(v=>({
     id:v.id,
@@ -90,7 +95,8 @@ async function loadProductVariants(product){
     color:v.color||'',
     stock:Number(v.stock)||0,
     sku:v.sku||'',
-    active:v.active!==false
+    active:v.active!==false,
+    image_gallery:Array.isArray(v.image_gallery)?v.image_gallery:[]
   }));
   if(!currentVariants.length){
     const legacy=Array.isArray(product.variants)?product.variants:[];
@@ -125,6 +131,7 @@ async function saveProductVariants(productId){
   }
   for(const v of normalized){
     const row={product_id:productId,size:v.size,color:v.color,sku:v.sku||null,stock:v.stock,active:v.active,updated_at:new Date().toISOString()};
+    if(v.photosDirty||(v.pendingPhotos||[]).length){const urls=[...(v.image_gallery||[])];for(const f of v.pendingPhotos||[])urls.push(await upload(f));row.image_gallery=urls;v.image_gallery=urls;v.pendingPhotos=[];v.photosDirty=false;}
     if(v.id){
       const r=await sb.from('product_variants').update(row).eq('id',v.id);
       if(r.error)throw r.error;
