@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WAOULA — Streetwear Premium</title>
 <meta name="robots" content="index,follow">
-<meta name="description" content="WAOULA — Pardonne. Avance. Réussis. Streetwear premium minimaliste."><link id="cmsFavicon" rel="icon" href="assets/image-01-4a41f4b82c0f.jpg">
+<meta name="description" content="WAOULA — Pardonne. Avance. Réussis. Streetwear premium minimaliste."><link id="cmsFavicon" rel="icon" href="image-01-4a41f4b82c0f.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://waugjqmkrigwkiqssbpz.supabase.co" crossorigin>
+<link rel="preconnect" href="https://waugjqmkrigwkiqssbpz.supabase.co">
+<link rel="preload" as="image" imagesrcset="waoula-hero-640-7eb9a134.webp 640w, waoula-hero-960-1229d5e2.webp 960w, waoula-hero-1280-1c05700a.webp 1280w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin>
 <script>
 (function(){
   const tried = new WeakMap();
@@ -193,26 +198,36 @@ body{background:#f5f4f1;letter-spacing:.01em}
     font-size: 13px !important;
   }
 }
+
+/* Vitesse : image d'accueil affichée immédiatement, vidéo révélée à sa première image */
+#cmsHeroVideo{opacity:0;transition:opacity .3s}
+#cmsHeroVideo.has-frame{opacity:1}
+#cmsHeroCover[hidden]{display:none}
 </style>
 
 </head>
 <body>
 <header class="header" id="header">
-  <a class="brand" href="#accueil"><img src="assets/image-01-4a41f4b82c0f.jpg" onerror="waoulaMediaFallback(this)" alt="WAOULA"><span>WAOULA</span></a>
+  <a class="brand" href="#accueil"><img src="waoula-logo-f01f65d3.webp" width="34" height="34" decoding="async" alt="WAOULA"><span>WAOULA</span></a>
   <nav><a href="#accueil">Accueil</a><a href="#boutique">Boutique</a><a href="#apropos">À propos</a><a href="#contact">Contact</a></nav>
   <button class="cart-btn" id="cartBtn" type="button">Panier <span id="cartCount">0</span></button>
 </header>
 <main>
 <section class="hero" id="accueil">
+ <img class="hero-video" id="cmsHeroCover"
+  src="waoula-hero-1280-1c05700a.webp"
+  srcset="waoula-hero-640-7eb9a134.webp 640w, waoula-hero-960-1229d5e2.webp 960w, waoula-hero-1280-1c05700a.webp 1280w"
+  sizes="100vw" width="1280" height="853" fetchpriority="high" decoding="async" alt="">
+ <script>try{var h=JSON.parse(localStorage.getItem("waoula_hero")||"null");if(h&&h.img){var c=document.getElementById("cmsHeroCover");c.removeAttribute("srcset");c.src=h.img}}catch(e){}</script>
  <video
   class="hero-video"
   id="cmsHeroVideo"
-  autoplay
   muted
   loop
   playsinline
   preload="none"
-  style="display:none;background:#000">
+  aria-hidden="true"
+  style="display:none;background:transparent">
 </video>
 <div class="hero-layer"></div>
 
@@ -230,7 +245,7 @@ body{background:#f5f4f1;letter-spacing:.01em}
 </div>
 </section>
 <section class="shop" id="boutique"><h2 class="boutique-title">BOUTIQUE</h2><div class="products" id="products"></div></section>
-<section class="story" id="apropos"><div class="story-text"><p class="eyebrow" id="cmsAboutEyebrow">À propos</p><h2 id="cmsAboutTitle">Pardonne. Avance. Réussis.</h2><p id="cmsAboutText">WAOULA est une marque streetwear fondée sur une phrase simple : transformer le passé en énergie. Nos pièces sont pensées pour durer, avec une esthétique noire et blanche, nette et reconnaissable.</p><a class="btn gold" id="cmsAboutButton" href="#boutique">Voir les produits</a></div><div class="story-media"><img id="cmsAboutImage" src="assets/image-03-d9e015ed0f90.png" onerror="waoulaMediaFallback(this)" alt="Eye Tee porté"></div></section>
+<section class="story" id="apropos"><div class="story-text"><p class="eyebrow" id="cmsAboutEyebrow">À propos</p><h2 id="cmsAboutTitle">Pardonne. Avance. Réussis.</h2><p id="cmsAboutText">WAOULA est une marque streetwear fondée sur une phrase simple : transformer le passé en énergie. Nos pièces sont pensées pour durer, avec une esthétique noire et blanche, nette et reconnaissable.</p><a class="btn gold" id="cmsAboutButton" href="#boutique">Voir les produits</a></div><div class="story-media"><img id="cmsAboutImage" src="image-03-d9e015ed0f90-1000.webp" loading="lazy" decoding="async" width="1000" height="800" onerror="waoulaMediaFallback(this)" alt="Eye Tee porté"></div></section>
 
 
 </main>
@@ -238,8 +253,8 @@ body{background:#f5f4f1;letter-spacing:.01em}
 
   <div>
     <img
-      src="assets/image-01-4a41f4b82c0f.jpg"
-      onerror="waoulaMediaFallback(this)"
+      src="waoula-logo-f01f65d3.webp"
+      width="42" height="42" loading="lazy" decoding="async"
       alt="WAOULA"
     >
     <h3 id="cmsFooterShopName">WAOULA</h3>
@@ -289,7 +304,7 @@ body{background:#f5f4f1;letter-spacing:.01em}
 
 </footer>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="drawer-head"><h3>Votre panier</h3><button id="closeCart" type="button">×</button></div><div class="cart-items" id="cartItems"></div><div class="drawer-foot"><div class="total"><span>Total</span><strong id="cartTotal">0,00 €</strong></div><button class="btn dark full" id="stripe" type="button">Payer par carte</button><button class="btn outline-dark full" id="paypalPayButton" type="button">Payer avec PayPal</button><div id="paypal-button-container" style="margin-top:14px"></div><div id="checkoutStatus" class="checkout-status" aria-live="polite"></div></div></aside>
-<div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal" type="button">×</button><div class="modal-grid"><div class="gallery"><img id="modalImg" src="" alt=""><div class="thumbs" id="thumbs"></div></div><div class="modal-info"><p class="eyebrow dark">WAOULA</p><h2 id="modalName"></h2><p class="price" id="modalPrice"></p><p id="modalDesc"></p><label>Taille</label><div class="options" id="sizes"></div><label>Couleur</label><div class="options" id="colors"></div><label>Quantité</label><div class="qty"><button id="minus" type="button">−</button><span id="qty">1</span><button id="plus" type="button">+</button></div><button class="btn dark full" id="add" type="button">Ajouter au panier</button></div></div></div></div>
+<div class="modal" id="modal"><div class="modal-box"><button class="close" id="closeModal" type="button">×</button><div class="modal-grid"><div class="gallery"><img id="modalImg" alt="" decoding="async"><div class="thumbs" id="thumbs"></div></div><div class="modal-info"><p class="eyebrow dark">WAOULA</p><h2 id="modalName"></h2><p class="price" id="modalPrice"></p><p id="modalDesc"></p><label>Taille</label><div class="options" id="sizes"></div><label>Couleur</label><div class="options" id="colors"></div><label>Quantité</label><div class="qty"><button id="minus" type="button">−</button><span id="qty">1</span><button id="plus" type="button">+</button></div><button class="btn dark full" id="add" type="button">Ajouter au panier</button></div></div></div></div>
 <div class="legal-modal" id="legalModal"><div class="legal-box"><button id="closeLegal" type="button">×</button><div id="legalContent"></div></div></div><div class="toast" id="toast">Produit ajouté au panier</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
@@ -297,34 +312,19 @@ body{background:#f5f4f1;letter-spacing:.01em}
 const STRIPE_PAYMENT_LINK="";
 const PAYPAL_PAYMENT_LINK="";
 const defaultProducts=[
-{id:"eye-tee",name:"Eye Tee",price:39.99,img:"assets/image-03-d9e015ed0f90.png",gallery:["assets/image-03-d9e015ed0f90.png","assets/image-04-a41cb08b7c87.png","assets/image-05-679eeb6bd5b1.png"],desc:"T-shirt premium minimaliste avec logo Eye. Coton confortable, coupe streetwear et finition premium.",sizes:["S","M","L","XL","XXL"],colors:["Noir","Blanc"],stock:100},
-{id:"bonnet",name:"Bonnet Running",price:19.99,img:"assets/image-06-624b873a7af4.png",gallery:["assets/image-06-624b873a7af4.png","assets/image-07-2172cef8edd1.png"],desc:"Bonnet running léger, respirant et ajusté. Parfait pour le sport et le quotidien.",sizes:["Unique"],colors:["Noir"],stock:100},
-{id:"sock-waoula",name:"Chaussettes Sport WAOULA",price:9.99,img:"assets/image-08-6f9474617da9.png",gallery:["assets/image-08-6f9474617da9.png","assets/image-09-d5401c32acf9.png"],desc:"Chaussettes sport confort et performance avec logo WAOULA.",sizes:["39-46"],colors:["Blanc"],stock:100},
-{id:"sock-eye",name:"Chaussettes Sport EYE",price:9.99,img:"assets/image-10-c2eef22c6614.png",gallery:["assets/image-10-c2eef22c6614.png","assets/image-11-37adc76b4d08.png"],desc:"Chaussettes sport premium avec logo Eye brodé.",sizes:["39-46"],colors:["Blanc"]}
+{id:"eye-tee",name:"Eye Tee",price:39.99,img:"image-03-d9e015ed0f90.png",gallery:["image-03-d9e015ed0f90.png","image-04-a41cb08b7c87.png","image-05-679eeb6bd5b1.png"],desc:"T-shirt premium minimaliste avec logo Eye. Coton confortable, coupe streetwear et finition premium.",sizes:["S","M","L","XL","XXL"],colors:["Noir","Blanc"],stock:100},
+{id:"bonnet",name:"Bonnet Running",price:19.99,img:"image-06-624b873a7af4.png",gallery:["image-06-624b873a7af4.png","image-07-2172cef8edd1.png"],desc:"Bonnet running léger, respirant et ajusté. Parfait pour le sport et le quotidien.",sizes:["Unique"],colors:["Noir"],stock:100},
+{id:"sock-waoula",name:"Chaussettes Sport WAOULA",price:9.99,img:"image-08-6f9474617da9.png",gallery:["image-08-6f9474617da9.png","image-09-d5401c32acf9.png"],desc:"Chaussettes sport confort et performance avec logo WAOULA.",sizes:["39-46"],colors:["Blanc"],stock:100},
+{id:"sock-eye",name:"Chaussettes Sport EYE",price:9.99,img:"image-10-c2eef22c6614.png",gallery:["image-10-c2eef22c6614.png","image-11-37adc76b4d08.png"],desc:"Chaussettes sport premium avec logo Eye brodé.",sizes:["39-46"],colors:["Blanc"]}
 ];
 let products=[];let SHOW_STOCK=true;
 let STRIPE_LINK_CMS="",PAYPAL_LINK_CMS="";const supabaseReady=window.WAOULA_CONFIG&&WAOULA_CONFIG.supabaseUrl&&!WAOULA_CONFIG.supabaseUrl.includes("VOTRE_")&&WAOULA_CONFIG.supabaseAnonKey&&!WAOULA_CONFIG.supabaseAnonKey.includes("VOTRE_");
 const db=supabaseReady?window.supabase.createClient(WAOULA_CONFIG.supabaseUrl,WAOULA_CONFIG.supabaseAnonKey):null;
-async function loadProducts(){
- if(!db){
-   products=defaultProducts.map(p=>{
-     const sizes=[...(p.sizes||["Unique"])],colors=[...(p.colors||["Standard"])];
-     const firstSize=sizes[0]||"Unique",firstColor=colors[0]||"Standard";
-     return {...p,gallery:[...(p.gallery||[p.img])],sizes,colors,stock:Number(p.stock??100),variants:[{id:"fallback-"+p.id,product_id:p.id,size:firstSize,color:firstColor,stock:Number(p.stock??100),active:true,sku:p.sku||""}]}
-   });
-   renderProducts();
-   return
- }
- const {data,error}=await db.from("products").select("*").eq("active",true).order("position",{ascending:true}).order("created_at",{ascending:false});
- if(error){console.warn("Supabase indisponible, catalogue intégré utilisé",error);renderProducts();return}
- const rows=data||[];
- let variants=[];
- if(rows.length){
-   const vr=await db.from("product_variants").select("id,product_id,size,color,sku,stock,active").in("product_id",rows.map(p=>p.id));
-   if(vr.error)console.error("WAOULA : impossible de lire product_variants",vr.error);
-   else variants=vr.data||[];
- }
- products=rows.map(p=>{
+const CACHE_KEY="waoula_cache_v1";let productsFresh=false,productsReady=null;
+function readCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(c&&c.url===(window.WAOULA_CONFIG&&WAOULA_CONFIG.supabaseUrl)&&Date.now()-c.t<7*864e5)return c}catch(e){}return null}
+function writeCache(patch){try{const c=readCache()||{url:WAOULA_CONFIG.supabaseUrl};Object.assign(c,patch,{t:Date.now()});localStorage.setItem(CACHE_KEY,JSON.stringify(c))}catch(e){}}
+function mapProducts(rows,variants){
+ return rows.map(p=>{
    const pv=variants.filter(v=>String(v.product_id)===String(p.id));
    const activeVariants=pv.filter(v=>v.active!==false);
    const sizes=[...new Set(activeVariants.map(v=>String(v.size||"")).filter(Boolean))];
@@ -341,11 +341,90 @@ async function loadProducts(){
      sizes:sizes.length?sizes:(Array.isArray(p.sizes)&&p.sizes.length?p.sizes:["Unique"]),
      colors:colors.length?colors:(Array.isArray(p.colors)&&p.colors.length?p.colors:["Standard"]),
      stock:pv.length?variantStock:Number(p.stock??0),
+     sizeGalleries:p.size_image_galleries&&typeof p.size_image_galleries==="object"?p.size_image_galleries:{},
      variants:pv
    }
  });
+}
+async function loadProducts(){
+ if(!db){
+   products=defaultProducts.map(p=>{
+     const sizes=[...(p.sizes||["Unique"])],colors=[...(p.colors||["Standard"])];
+     const firstSize=sizes[0]||"Unique",firstColor=colors[0]||"Standard";
+     return {...p,gallery:[...(p.gallery||[p.img])],sizes,colors,stock:Number(p.stock??100),variants:[{id:"fallback-"+p.id,product_id:p.id,size:firstSize,color:firstColor,stock:Number(p.stock??100),active:true,sku:p.sku||""}]}
+   });
+   productsFresh=true;renderProducts();
+   return
+ }
+ const fields="id,product_id,size,color,sku,stock,active";
+ const [pr,vr0]=await Promise.all([
+   db.from("products").select("*").eq("active",true).order("position",{ascending:true}).order("created_at",{ascending:false}),
+   db.from("product_variants").select(fields+",image_gallery")
+ ]);
+ const {data,error}=pr;
+ if(error){console.warn("Supabase indisponible, catalogue en cache ou intégré utilisé",error);productsFresh=true;if(!products.length)renderProducts();return}
+ let vr=vr0;
+ if(vr.error&&/image_gallery/.test(vr.error.message||""))vr=await db.from("product_variants").select(fields);
+ let variants=[];
+ if(vr.error)console.error("WAOULA : impossible de lire product_variants",vr.error);
+ else variants=vr.data||[];
+ const rows=data||[];
+ const ids=new Set(rows.map(p=>String(p.id)));
+ variants=variants.filter(v=>ids.has(String(v.product_id)));
+ products=mapProducts(rows,variants);
+ productsFresh=true;
+ if(!vr.error)writeCache({rows,variants});
  renderProducts();
  renderCart();
+ if(current&&el("modal").classList.contains("active")){const id=current.id;current=products.find(p=>p.id===id)||current;renderOptions();updateVariantState()}
+}
+const BUNDLED_HERO="/storage/v1/object/public/site-assets/1787840942353-3ebf8feb-1ef0-440f-9f91-f6a3bcced36e-logo-officiel-waoula-r-noir.png";
+const BUNDLED_LOGO="/storage/v1/object/public/site-assets/1787635070215-fcf60044-baf6-48c2-85d2-b80a915d66c3-chatgpt-image-25-aout-2026-09-07-16.png";
+function isBundled(url,path){return !!url&&!!window.WAOULA_CONFIG&&url===String(WAOULA_CONFIG.supabaseUrl||"").replace(/\/$/,"")+path}
+function swapImage(img,url){if(!img||!url)return;if(img.getAttribute("src")===url&&!img.hasAttribute("srcset"))return;const pre=new Image();pre.src=url;const apply=()=>{img.removeAttribute("srcset");img.src=url;img.hidden=false;img.style.display=""};(pre.decode?pre.decode():Promise.resolve()).then(apply,apply)}
+function applyHero(media,poster){
+ const cover=el("cmsHeroCover"),v=el("cmsHeroVideo");if(!cover||!v)return;
+ media=typeof media==="string"?media.trim():"";poster=typeof poster==="string"?poster.trim():"";
+ const isVideo=/\.(mp4|webm)(\?|#|$)/i.test(media);
+ let store=null;
+ if(!media){cover.hidden=true;v.pause();v.removeAttribute("src");v.style.display="none";}
+ else if(!isVideo){
+   if(!isBundled(media,BUNDLED_HERO)){swapImage(cover,media);store={img:media}}
+   else if(cover.getAttribute("src")!=="waoula-hero-1280-1c05700a.webp"){cover.src="waoula-hero-1280-1c05700a.webp";cover.srcset="waoula-hero-640-7eb9a134.webp 640w, waoula-hero-960-1229d5e2.webp 960w, waoula-hero-1280-1c05700a.webp 1280w"}
+   cover.hidden=false;v.pause();v.removeAttribute("src");v.style.display="none";
+ }else{
+   if(!poster)cover.hidden=true;
+   else if(!isBundled(poster,BUNDLED_HERO)){swapImage(cover,poster);store={img:poster}}
+   if(v.getAttribute("src")!==media){
+     v.style.display="block";v.classList.remove("has-frame");
+     v.addEventListener("playing",()=>{const show=()=>v.classList.add("has-frame");if(typeof v.requestVideoFrameCallback==="function")v.requestVideoFrameCallback(show);else show()},{once:true});
+     v.preload="auto";v.src=media;v.play().catch(()=>{});
+   }
+ }
+ try{if(store)localStorage.setItem("waoula_hero",JSON.stringify(store));else localStorage.removeItem("waoula_hero")}catch(e){}
+}
+function applySettings(data){
+ console.info("WAOULA V9 : réglages Supabase chargés",data.updated_at||"");
+ document.title=(data.shop_name||"WAOULA")+" — Boutique";
+ const root=document.documentElement;
+ if(data.primary_color)root.style.setProperty("--primary",data.primary_color);
+ if(data.secondary_color)root.style.setProperty("--secondary",data.secondary_color);
+ if(data.background_color)root.style.setProperty("--page-bg",data.background_color);
+ if(data.text_color)root.style.setProperty("--text",data.text_color);
+ if(data.font_family)root.style.setProperty("--font",data.font_family);
+ if(el("cmsFavicon")){if(data.favicon_url)el("cmsFavicon").href=data.favicon_url;else el("cmsFavicon").removeAttribute("href");}
+ const brand=document.querySelector(".brand");if(brand&&data.shop_name){const text=[...brand.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=" "+data.shop_name}
+ document.querySelectorAll(".brand img,.footer img").forEach(i=>{if(data.logo_url){if(!isBundled(data.logo_url,BUNDLED_LOGO))swapImage(i,data.logo_url);i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}});
+ setHtml("cmsHeroTitle",(data.hero_title||"").replace(/\\n|\r?\n/g,"<br>"));setText("cmsHeroText",data.hero_text);setText("cmsHeroButton",data.hero_button);
+ 
+ setText("cmsAboutEyebrow",data.about_eyebrow);setText("cmsAboutTitle",data.about_title);setText("cmsAboutText",data.about_text);setText("cmsAboutButton",data.about_button);if(el("cmsAboutImage")){if(data.about_image_url){if(el("cmsAboutImage").getAttribute("src")!==data.about_image_url)el("cmsAboutImage").src=data.about_image_url;el("cmsAboutImage").style.display="block"}else{el("cmsAboutImage").removeAttribute("src");el("cmsAboutImage").style.display="none"}}
+ for(let i=1;i<=4;i++){setText(`cmsBenefit${i}Title`,data[`benefit_${i}_title`]);setText(`cmsBenefit${i}Text`,data[`benefit_${i}_text`]);}
+ SHOW_STOCK=data.show_stock!==false;
+ setText("cmsFooterInfoTitle",data.footer_info_title);setText("cmsFooterContactTitle",data.footer_contact_title);setText("cmsFooterShopName",data.shop_name);setText("cmsFooterSlogan",data.slogan);
+ applyHero(data.hero_media_url,data.hero_poster_url);
+ if(data.email&&el("cmsEmail")){el("cmsEmail").textContent=data.email;el("cmsEmail").href="mailto:"+data.email;}
+ const extras=[data.phone,data.whatsapp&&"WhatsApp : "+data.whatsapp,data.address].filter(Boolean);setText("cmsContactExtra",data.contact_extra||extras.join(" · "));
+ STRIPE_LINK_CMS=data.stripe_link||"";PAYPAL_LINK_CMS=data.paypal_link||"";window.CMS_LEGAL={mentions:data.legal_mentions,cgv:data.legal_cgv,privacy:data.legal_privacy,shipping:data.legal_shipping};
 }
 async function loadSiteSettings(){
  if(!db){console.error("WAOULA V9 : configuration Supabase absente.");return;}
@@ -362,27 +441,9 @@ async function loadSiteSettings(){
    document.body.appendChild(warning);
    return;
  }
- console.info("WAOULA V9 : réglages Supabase chargés",data.updated_at||"");
- document.title=(data.shop_name||"WAOULA")+" — Boutique";
- const root=document.documentElement;
- if(data.primary_color)root.style.setProperty("--primary",data.primary_color);
- if(data.secondary_color)root.style.setProperty("--secondary",data.secondary_color);
- if(data.background_color)root.style.setProperty("--page-bg",data.background_color);
- if(data.text_color)root.style.setProperty("--text",data.text_color);
- if(data.font_family)root.style.setProperty("--font",data.font_family);
- if(el("cmsFavicon")){if(data.favicon_url)el("cmsFavicon").href=data.favicon_url;else el("cmsFavicon").removeAttribute("href");}
- const brand=document.querySelector(".brand");if(brand&&data.shop_name){const text=[...brand.childNodes].find(n=>n.nodeType===3);if(text)text.textContent=" "+data.shop_name}
- document.querySelectorAll(".brand img,.footer img").forEach(i=>{if(data.logo_url){i.src=data.logo_url;i.style.display="block"}else{i.removeAttribute("src");i.style.display="none"}});
- setHtml("cmsHeroTitle",(data.hero_title||"").replace(/\\n|\r?\n/g,"<br>"));setText("cmsHeroText",data.hero_text);setText("cmsHeroButton",data.hero_button);
- 
- setText("cmsAboutEyebrow",data.about_eyebrow);setText("cmsAboutTitle",data.about_title);setText("cmsAboutText",data.about_text);setText("cmsAboutButton",data.about_button);if(el("cmsAboutImage")){if(data.about_image_url){el("cmsAboutImage").src=data.about_image_url;el("cmsAboutImage").style.display="block"}else{el("cmsAboutImage").removeAttribute("src");el("cmsAboutImage").style.display="none"}}
- for(let i=1;i<=4;i++){setText(`cmsBenefit${i}Title`,data[`benefit_${i}_title`]);setText(`cmsBenefit${i}Text`,data[`benefit_${i}_text`]);}
- SHOW_STOCK=data.show_stock!==false;
- setText("cmsFooterInfoTitle",data.footer_info_title);setText("cmsFooterContactTitle",data.footer_contact_title);setText("cmsFooterShopName",data.shop_name);setText("cmsFooterSlogan",data.slogan);
- const v=document.querySelector(".hero-video");if(v){const sources=[...v.querySelectorAll("source")];if(data.hero_media_url){v.style.display="block";if(/\.(mp4|webm)(\?|$)/i.test(data.hero_media_url)){sources.forEach(s=>s.removeAttribute("src"));v.style.background="";v.removeAttribute("poster");v.src=data.hero_media_url;v.load();v.play().catch(()=>{})}else{v.pause();v.removeAttribute("src");sources.forEach(s=>s.removeAttribute("src"));v.load();v.poster=data.hero_media_url;v.style.background=`url('${data.hero_media_url}') center/contain no-repeat`;v.style.backgroundColor="#000"}}else{v.pause();v.removeAttribute("src");sources.forEach(s=>s.removeAttribute("src"));v.load();v.removeAttribute("poster");v.style.background="";v.style.display="none"}}
- if(data.email&&el("cmsEmail")){el("cmsEmail").textContent=data.email;el("cmsEmail").href="mailto:"+data.email;}
- const extras=[data.phone,data.whatsapp&&"WhatsApp : "+data.whatsapp,data.address].filter(Boolean);setText("cmsContactExtra",data.contact_extra||extras.join(" · "));
- STRIPE_LINK_CMS=data.stripe_link||"";PAYPAL_LINK_CMS=data.paypal_link||"";window.CMS_LEGAL={mentions:data.legal_mentions,cgv:data.legal_cgv,privacy:data.legal_privacy,shipping:data.legal_shipping};
+ writeCache({settings:data});
+ applySettings(data);
+ if(productsFresh)renderProducts();
 }
 let cart=[];try{cart=JSON.parse(localStorage.getItem("waoula_cart")||"[]")}catch(e){cart=[]}
 let current=null,size="",color="",qty=1,currentVariant=null;const el=id=>document.getElementById(id);const setText=(id,value)=>{const node=el(id);if(node&&value!==null&&value!==undefined&&value!=="")node.textContent=value};const setHtml=(id,value)=>{const node=el(id);if(node&&value!==null&&value!==undefined&&value!=="")node.innerHTML=value};const euro=n=>n.toFixed(2).replace(".",",")+" €";function save(){try{localStorage.setItem("waoula_cart",JSON.stringify(cart))}catch(e){}}function toast(txt){const t=el("toast");t.textContent=txt;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}window.addEventListener("scroll",()=>el("header").classList.toggle("scrolled",scrollY>20));
@@ -390,7 +451,7 @@ function activeVariants(p){return (p?.variants||[]).filter(v=>v.active!==false)}
 function exactVariant(p,s,c){return activeVariants(p).find(v=>String(v.size||"")===String(s||"")&&String(v.color||"")===String(c||""))||null}
 function productAvailableStock(p){const av=activeVariants(p);return av.length?av.reduce((sum,v)=>sum+Math.max(0,Number(v.stock)||0),0):Number(p?.stock||0)}
 function stockHtml(p){if(!SHOW_STOCK)return "";const s=productAvailableStock(p);if(s<=0)return `<p class="stock-label stock-out">Rupture de stock</p>`;if(s<=5)return `<p class="stock-label stock-low">Plus que ${s} en stock</p>`;return `<p class="stock-label stock-ok">En stock : ${s}</p>`}
-function renderProducts(){el("products").innerHTML=products.length?products.map(p=>`<article class="product-card ${productAvailableStock(p)<=0?"out-of-stock":""}" data-id="${p.id}">${p.img?`${p.img?`<img src="${p.img}" alt="${p.name}" onerror="waoulaMediaFallback(this)">`:``}`:``}<div class="product-info"><h3>${p.name}</h3><p>${euro(p.price)}</p>${stockHtml(p)}</div></article>`).join(""):`<p style="grid-column:1/-1;text-align:center;padding:30px;color:#666">Aucun produit disponible pour le moment.</p>`;document.querySelectorAll(".product-card").forEach(card=>{card.addEventListener("click",()=>openProduct(card.dataset.id));});}
+function renderProducts(){el("products").innerHTML=products.length?products.map(p=>`<article class="product-card ${productAvailableStock(p)<=0?"out-of-stock":""}" data-id="${p.id}">${p.img?`<img src="${p.img}" alt="${p.name}" decoding="async" loading="lazy" onerror="waoulaMediaFallback(this)">`:``}<div class="product-info"><h3>${p.name}</h3><p>${euro(p.price)}</p>${stockHtml(p)}</div></article>`).join(""):`<p style="grid-column:1/-1;text-align:center;padding:30px;color:#666">Aucun produit disponible pour le moment.</p>`;document.querySelectorAll(".product-card").forEach(card=>{card.addEventListener("click",()=>openProduct(card.dataset.id));});}
 function chooseInitialVariant(){
  const av=activeVariants(current);
  if(av.length){
@@ -415,9 +476,21 @@ function updateVariantState(){
  el("add").disabled=!currentVariant||stock<=0;
  el("add").textContent=!currentVariant||stock<=0?"Rupture de stock":"Ajouter au panier";
  el("qty").textContent=qty;
+ renderThumbs();
 }
-function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;chooseInitialVariant();if(current.img){el("modalImg").src=current.img;el("modalImg").alt=current.name;el("modalImg").style.display="block"}else{el("modalImg").removeAttribute("src");el("modalImg").style.display="none"}el("modalName").textContent=current.name;el("modalPrice").textContent=euro(current.price);renderOptions();updateVariantState();renderThumbs();el("modal").classList.add("active");}
-function renderThumbs(){el("thumbs").innerHTML=(current.gallery||[]).filter(Boolean).map((g,i)=>`<img src="${g}" onerror="waoulaMediaFallback(this)" class="${i===0?"active":""}" data-src="${g}" alt="">`).join("");document.querySelectorAll(".thumbs img").forEach(img=>{img.addEventListener("click",()=>{el("modalImg").src=img.dataset.src;document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('active'));img.classList.add('active');});});}
+function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;thumbsSig="";chooseInitialVariant();if(current.img){el("modalImg").src=current.img;el("modalImg").alt=current.name;el("modalImg").style.display="block"}else{el("modalImg").removeAttribute("src");el("modalImg").style.display="none"}el("modalName").textContent=current.name;el("modalPrice").textContent=euro(current.price);renderOptions();updateVariantState();el("modal").classList.add("active");}
+let thumbsSig="";
+function renderThumbs(){
+ const valid=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x.trim()):[];
+ const variant=valid(currentVariant?.image_gallery),bySize=valid(current.sizeGalleries?.[size]),general=valid(current.gallery);
+ // Repli : même couleur dans une autre taille, puis photos de la taille, puis photos générales du produit
+ const sameColor=variant.length?[]:valid((activeVariants(current).find(v=>String(v.color||"")===String(color||"")&&valid(v.image_gallery).length)||{}).image_gallery);
+ const photos=variant.length?variant:sameColor.length?sameColor:bySize.length?bySize:general.length?general:valid([current.img]);
+ const sig=photos.join("|");if(thumbsSig===current.id+"#"+sig)return;thumbsSig=current.id+"#"+sig;
+ const thumbs=el("thumbs"),main=el("modalImg");thumbs.replaceChildren();
+ if(photos.length){main.src=photos[0];main.style.display="block"}else{main.removeAttribute("src");main.style.display="none"}
+ photos.forEach((g,i)=>{const img=document.createElement("img");img.src=g;img.alt=current.name+" — photo "+(i+1);img.loading="lazy";img.classList.toggle("active",i===0);img.onerror=()=>waoulaMediaFallback(img);img.onclick=()=>{main.src=g;thumbs.querySelectorAll("img").forEach(x=>x.classList.remove("active"));img.classList.add("active")};thumbs.append(img)});
+}
 function renderOptions(){
  const av=activeVariants(current);
  const sizes=[...new Set(av.map(v=>String(v.size||"")).filter(Boolean))];
@@ -448,10 +521,10 @@ function renderOptions(){
  }));
 }
 function cartVariant(item,p){return (p?.variants||[]).find(v=>String(v.id)===String(item.variant_id))||exactVariant(p,item.size,item.color)}
-function renderCart(){el("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);let total=0;if(cart.length===0){el("cartItems").innerHTML="<p>Votre panier est vide.</p>";el("cartTotal").textContent="0,00 €";return}el("cartItems").innerHTML=cart.map((item,index)=>{const p=products.find(x=>x.id===item.id);if(!p)return "";const v=cartVariant(item,p);const max=v?Math.max(0,Number(v.stock)||0):0;if(item.qty>max&&max>=0)item.qty=max;total+=p.price*item.qty;return `<div class="cart-row">${p.img?`${p.img?`<img src="${p.img}" alt="${p.name}" onerror="waoulaMediaFallback(this)">`:``}`:``}<div><h4>${p.name}</h4><p>${item.size} · ${item.color}</p><p>${euro(p.price)} x ${item.qty}</p>${max<=0?`<p class="stock-out">Rupture de stock</p>`:`<small>Stock variante : ${max}</small>`}<div class="cart-actions"><button type="button" data-dec="${index}">−</button><span>${item.qty}</span><button type="button" data-inc="${index}" ${item.qty>=max?"disabled":""}>+</button></div></div><button class="remove" type="button" data-remove="${index}">×</button></div>`}).join("");cart=cart.filter(i=>i.qty>0);save();el("cartTotal").textContent=euro(total);document.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.dec,-1)));document.querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.inc,1)));document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeCartItem(+b.dataset.remove)));}
+function renderCart(){el("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);let total=0;if(cart.length===0){el("cartItems").innerHTML="<p>Votre panier est vide.</p>";el("cartTotal").textContent="0,00 €";return}el("cartItems").innerHTML=cart.map((item,index)=>{const p=products.find(x=>x.id===item.id);if(!p)return "";const v=cartVariant(item,p);const max=v?Math.max(0,Number(v.stock)||0):0;if(item.qty>max&&max>=0)item.qty=max;total+=p.price*item.qty;const vimg=(Array.isArray(v?.image_gallery)&&v.image_gallery[0])||p.img;return `<div class="cart-row">${vimg?`<img src="${vimg}" alt="${p.name}" width="72" height="72" loading="lazy" decoding="async" onerror="waoulaMediaFallback(this)">`:``}<div><h4>${p.name}</h4><p>${item.size} · ${item.color}</p><p>${euro(p.price)} x ${item.qty}</p>${max<=0?`<p class="stock-out">Rupture de stock</p>`:`<small>Stock variante : ${max}</small>`}<div class="cart-actions"><button type="button" data-dec="${index}">−</button><span>${item.qty}</span><button type="button" data-inc="${index}" ${item.qty>=max?"disabled":""}>+</button></div></div><button class="remove" type="button" data-remove="${index}">×</button></div>`}).join("");cart=cart.filter(i=>i.qty>0);save();el("cartTotal").textContent=euro(total);document.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.dec,-1)));document.querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>changeCartQty(+b.dataset.inc,1)));document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>removeCartItem(+b.dataset.remove)));}
 function changeCartQty(index,delta){if(!cart[index])return;const item=cart[index],p=products.find(x=>x.id===item.id),v=cartVariant(item,p),max=v?Math.max(0,Number(v.stock)||0):0;const next=item.qty+delta;if(next<=0)cart.splice(index,1);else if(next<=max)item.qty=next;else toast(`Stock maximum : ${max}`);save();renderCart();}
 function removeCartItem(index){cart.splice(index,1);save();renderCart();}
-function addCurrentToCart(){if(!current)return;currentVariant=exactVariant(current,size,color);const stock=currentVariant?Math.max(0,Number(currentVariant.stock)||0):0;if(!currentVariant||stock<=0){toast("Cette variante est en rupture de stock");return}const key=current.id+"-"+currentVariant.id;const existing=cart.find(i=>i.key===key);const already=existing?existing.qty:0;if(already+qty>stock){toast(`Stock maximum pour ${size} / ${color} : ${stock}`);return}if(existing)existing.qty+=qty;else cart.push({key,id:current.id,variant_id:currentVariant.id,size,color,qty});save();renderCart();closeModal();openCart();toast("Produit ajouté au panier");}
+function addCurrentToCart(){if(!current)return;if(!productsFresh&&productsReady){toast("Vérification du stock…");productsReady.then(()=>addCurrentToCart());return}currentVariant=exactVariant(current,size,color);const stock=currentVariant?Math.max(0,Number(currentVariant.stock)||0):0;if(!currentVariant||stock<=0){toast("Cette variante est en rupture de stock");return}const key=current.id+"-"+currentVariant.id;const existing=cart.find(i=>i.key===key);const already=existing?existing.qty:0;if(already+qty>stock){toast(`Stock maximum pour ${size} / ${color} : ${stock}`);return}if(existing)existing.qty+=qty;else cart.push({key,id:current.id,variant_id:currentVariant.id,size,color,qty});save();renderCart();closeModal();openCart();toast("Produit ajouté au panier");}
 function openCart(){el("drawer").classList.add("open");el("overlay").classList.add("active")}function closeCart(){el("drawer").classList.remove("open");el("overlay").classList.remove("active")}function closeModal(){el("modal").classList.remove("active")}
 el("cartBtn").addEventListener("click",openCart);el("closeCart").addEventListener("click",closeCart);el("overlay").addEventListener("click",closeCart);el("closeModal").addEventListener("click",closeModal);el("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});el("minus").addEventListener("click",()=>{qty=Math.max(1,qty-1);el("qty").textContent=qty});el("plus").addEventListener("click",()=>{const stock=currentVariant?Math.max(0,Number(currentVariant.stock)||0):0;if(qty<stock){qty++;el("qty").textContent=qty}else toast(`Stock maximum : ${stock}`)});el("add").addEventListener("click",addCurrentToCart);async function startStripeCheckout(){
  const btn=el("stripe"),status=el("checkoutStatus");
@@ -480,7 +553,7 @@ el("paypalPayButton").addEventListener("click",renderPayPalButtons);
 const legalDefaults={mentions:"WAOULA — marque streetwear premium. Email : contact@waoula.fr.",cgv:"Les commandes sont réglées via Stripe ou PayPal. Les prix sont indiqués en euros TTC.",privacy:"Les données collectées servent uniquement au traitement des commandes.",shipping:"Expédition sous 24/48h. Droit de rétractation de 14 jours après réception."};
 const legalTitles={mentions:"Mentions légales",cgv:"CGV",privacy:"Confidentialité",shipping:"Livraison & retours"};
 function legalHtml(value){const s=String(value||"").trim();if(!s)return "";return /<\/?[a-z][\s\S]*>/i.test(s)?s:`<p>${s.replace(/\\n|\r?\n/g,"<br>")}</p>`}
-document.querySelectorAll("[data-legal]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.legal,txt=(window.CMS_LEGAL&&window.CMS_LEGAL[key])||legalDefaults[key];el("legalContent").innerHTML=`<h2>${legalTitles[key]}</h2>${legalHtml(txt)}`;el("legalModal").classList.add("active")}));el("closeLegal").addEventListener("click",()=>el("legalModal").classList.remove("active"));el("legalModal").addEventListener("click",e=>{if(e.target.id==="legalModal")el("legalModal").classList.remove("active")});window.addEventListener("DOMContentLoaded",()=>{Promise.allSettled([loadProducts(),loadSiteSettings()]).then(results=>console.info("WAOULA V9 initialisé",results));renderCart();const q=new URLSearchParams(location.search);if(q.get("payment")==="success"){cart=[];save();renderCart();toast("Paiement réussi. Merci pour votre commande !");history.replaceState({},"",location.pathname)}else if(q.get("payment")==="cancelled"){toast("Paiement annulé. Votre panier est conservé.");history.replaceState({},"",location.pathname)}});
+document.querySelectorAll("[data-legal]").forEach(b=>b.addEventListener("click",()=>{const key=b.dataset.legal,txt=(window.CMS_LEGAL&&window.CMS_LEGAL[key])||legalDefaults[key];el("legalContent").innerHTML=`<h2>${legalTitles[key]}</h2>${legalHtml(txt)}`;el("legalModal").classList.add("active")}));el("closeLegal").addEventListener("click",()=>el("legalModal").classList.remove("active"));el("legalModal").addEventListener("click",e=>{if(e.target.id==="legalModal")el("legalModal").classList.remove("active")});window.addEventListener("DOMContentLoaded",()=>{const cached=db?readCache():null;if(cached){try{if(cached.settings)applySettings(cached.settings);if(cached.rows){products=mapProducts(cached.rows,cached.variants||[]);renderProducts()}}catch(e){console.warn("WAOULA cache ignoré",e)}}productsReady=loadProducts();Promise.allSettled([productsReady,loadSiteSettings()]).then(results=>console.info("WAOULA V9 initialisé",results));renderCart();const q=new URLSearchParams(location.search);if(q.get("payment")==="success"){cart=[];save();renderCart();toast("Paiement réussi. Merci pour votre commande !");history.replaceState({},"",location.pathname)}else if(q.get("payment")==="cancelled"){toast("Paiement annulé. Votre panier est conservé.");history.replaceState({},"",location.pathname)}});
 </script>
 
 
